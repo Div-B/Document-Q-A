@@ -15,11 +15,15 @@ export const useDocuments = () => {
     try {
       const docs = await getDocuments();
       setDocuments(docs);
-    } catch (err: any) {
-    const message = err.message || "Failed to load documents";
+    } catch (err: unknown) {
+      const message = err instanceof Error
+        ? err.message
+        : "Failed to load documents.";
+    
       setError(message);
       toast.error(message);
-    } finally {
+    }
+     finally {
       setIsLoading(false);
     }
   }, []);
@@ -33,8 +37,11 @@ export const useDocuments = () => {
       setDocuments((prev) => [doc, ...prev]);
       toast.success(`${file.name} uploaded successfully!`, { id: toastId });
       return doc;
-    } catch (err: any) {
-      const message = err.response?.data?.detail || "Failed to upload document.";
+    } catch (err: unknown) {
+      const message = err instanceof Error
+        ? err.message
+        : "Failed to upload document.";
+    
       toast.error(message, { id: toastId });
       setError(message);
       throw err;
@@ -48,10 +55,13 @@ export const useDocuments = () => {
       await deleteDocument(id);
       setDocuments((prev) => prev.filter((doc) => doc.id !== id));
       toast.success("Document deleted.");
-    } catch (err: any) {
-        const message = err.message || "Failed to delete document.";
-        setError(message);
-        toast.error(message);
+    }catch (err: unknown) {
+      const message = err instanceof Error
+        ? err.message
+        : "Failed to delete document.";
+    
+      setError(message);
+      toast.error(message);
     }
   };
 
